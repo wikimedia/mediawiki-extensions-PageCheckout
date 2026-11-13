@@ -149,6 +149,9 @@
 				"pagecheckout-ui-checkout-success",
 				"pagecheckout-action-checkout-label",
 				"pagecheckout-ui-checkout-confirm"
+			],
+			"dependencies": [
+				"mediawiki.jqueryMsg"
 			]
 		},
 		"ext.pagecheckout.checkoutDialog": {
