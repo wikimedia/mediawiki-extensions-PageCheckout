@@ -50,7 +50,7 @@ class CheckoutEventRepo {
 				$row->pce_action,
 				$user,
 				(int)$row->pce_reveision_id,
-				DateTime::createFromFormat( 'YmdHis', $row->pce_timestamp ),
+				DateTime::createFromFormat( 'YmdHis', wfTimestamp( TS_MW, $row->pce_timestamp ) ),
 				$row->pce_comment ?? ''
 			);
 		}
