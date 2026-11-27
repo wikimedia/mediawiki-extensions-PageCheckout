@@ -5,23 +5,22 @@ namespace MediaWiki\Extension\PageCheckout\Hook;
 use MediaWiki\Extension\PageCheckout\CheckoutManager;
 use MediaWiki\Message\Message;
 use MediaWiki\Permissions\Hook\GetUserPermissionsErrorsHook;
+use MediaWiki\Registration\ExtensionRegistry;
 use MediaWiki\Title\Title;
 use MediaWiki\User\User;
 
 class ApplyCheckout implements GetUserPermissionsErrorsHook {
 	/** @var string[] Permissions to lock */
-	private $permissions = [
-		'edit',
-		'move',
-		'delete',
-		'review'
-	];
+	private $lockdownRights;
 
 	/** @var CheckoutManager */
 	private $manager;
 
 	public function __construct( CheckoutManager $manager ) {
 		$this->manager = $manager;
+		$this->lockdownRights = ExtensionRegistry::getInstance()->getAttribute( 'PageCheckoutLockdownRights' ) ?? [
+			'edit', 'move', 'delete'
+		];
 	}
 
 	/**
@@ -35,7 +34,7 @@ class ApplyCheckout implements GetUserPermissionsErrorsHook {
 		if ( !$this->manager->isPageCheckoutEnabled( $title ) ) {
 			return true;
 		}
-		if ( !in_array( $action, $this->permissions ) ) {
+		if ( !in_array( $action, $this->lockdownRights ) ) {
 			return true;
 		}
 		if ( !$this->manager->isCheckedOut( $title ) ) {
