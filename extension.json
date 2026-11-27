@@ -52,7 +52,8 @@
 			]
 		},
 		"PageCheckout": {
-			"Plugins": {}
+			"Plugins": {},
+			"LockdownRights": [ "edit", "move", "delete" ]
 		},
 		"BlueSpiceGalaxyDistributionConnector": {
 			"NamespaceSettings": {
