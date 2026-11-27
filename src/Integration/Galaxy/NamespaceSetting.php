@@ -29,10 +29,10 @@ class NamespaceSetting implements INamespaceSetting {
 	public function apply( int $namespace, mixed $value ): void {
 		$GLOBALS['wgPageCheckoutEnabledNamespaces'] = $GLOBALS['wgPageCheckoutEnabledNamespaces'] ?? [];
 		if ( !$value && in_array( $namespace, $GLOBALS['wgPageCheckoutEnabledNamespaces'] ) ) {
-			$GLOBALS['wgPageCheckoutEnabledNamespaces'] = array_diff(
+			$GLOBALS['wgPageCheckoutEnabledNamespaces'] = array_values( array_diff(
 				$GLOBALS['wgPageCheckoutEnabledNamespaces'],
 				[ $namespace ]
-			);
+			) );
 		} elseif ( $value && !in_array( $namespace, $GLOBALS['wgPageCheckoutEnabledNamespaces'] ) ) {
 			$GLOBALS['wgPageCheckoutEnabledNamespaces'][] = $namespace;
 		}
