@@ -71,14 +71,6 @@
 	"TestAutoloadNamespaces": {
 		"MediaWiki\\Extension\\PageCheckout\\Tests\\": "tests/phpunit/"
 	},
-	"APIModules": {
-		"pagecheckout-clear": {
-			"class": "MediaWiki\\Extension\\PageCheckout\\Api\\ApiClearCheckout",
-			"services": [
-				"PageCheckoutManager"
-			]
-		}
-	},
 	"ResourceModules": {
 		"ext.pagecheckout.workflows.editor.customElements": {
 			"scripts": [
