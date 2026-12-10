@@ -68,6 +68,10 @@
 	"AutoloadNamespaces": {
 		"MediaWiki\\Extension\\PageCheckout\\": "src/"
 	},
+	"AutoloadClasses": {
+		"PopulatePageCheckoutEventActor": "maintenance/PopulatePageCheckoutEventActor.php",
+		"PopulatePageCheckoutLocksActor": "maintenance/PopulatePageCheckoutLocksActor.php"
+	},
 	"TestAutoloadNamespaces": {
 		"MediaWiki\\Extension\\PageCheckout\\Tests\\": "tests/phpunit/"
 	},

@@ -4,6 +4,7 @@
 -- See https://www.mediawiki.org/wiki/Manual:Schema_changes
 CREATE TABLE /*_*/page_checkout_event (
   pce_action BLOB NOT NULL, pce_actor_id INTEGER NOT NULL,
+  pce_actor BIGINT UNSIGNED DEFAULT 0 NOT NULL,
   pce_page_id INTEGER NOT NULL, pce_revision_id INTEGER NOT NULL,
   pce_timestamp BLOB DEFAULT NULL, pce_comment CLOB DEFAULT NULL,
   pce_lock BLOB DEFAULT NULL

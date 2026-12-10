@@ -6,8 +6,11 @@ CREATE TABLE page_checkout_locks (
   pcl_id SERIAL NOT NULL,
   pcl_page_id INT NOT NULL,
   pcl_user_id INT NOT NULL,
+  pcl_actor_id BIGINT DEFAULT 0 NOT NULL,
   pcl_payload TEXT DEFAULT NULL,
   PRIMARY KEY(pcl_id)
 );
 
 CREATE INDEX pcl_page_id_user_id_index ON page_checkout_locks (pcl_page_id, pcl_user_id);
+
+CREATE INDEX pcl_page_id_user_id_index_actor ON page_checkout_locks (pcl_page_id, pcl_actor_id);

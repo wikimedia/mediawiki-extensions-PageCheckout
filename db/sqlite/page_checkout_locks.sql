@@ -5,7 +5,10 @@
 CREATE TABLE /*_*/page_checkout_locks (
   pcl_id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
   pcl_page_id INTEGER NOT NULL, pcl_user_id INTEGER NOT NULL,
+  pcl_actor_id BIGINT UNSIGNED DEFAULT 0 NOT NULL,
   pcl_payload BLOB DEFAULT NULL
 );
 
 CREATE INDEX pcl_page_id_user_id_index ON /*_*/page_checkout_locks (pcl_page_id, pcl_user_id);
+
+CREATE INDEX pcl_page_id_user_id_index_actor ON /*_*/page_checkout_locks (pcl_page_id, pcl_actor_id);

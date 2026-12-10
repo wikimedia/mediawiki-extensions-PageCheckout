@@ -5,6 +5,7 @@
 CREATE TABLE /*_*/page_checkout_event (
   pce_action VARBINARY(255) NOT NULL,
   pce_actor_id INT NOT NULL,
+  pce_actor BIGINT UNSIGNED DEFAULT 0 NOT NULL,
   pce_page_id INT NOT NULL,
   pce_revision_id INT NOT NULL,
   pce_timestamp BINARY(14) DEFAULT NULL,

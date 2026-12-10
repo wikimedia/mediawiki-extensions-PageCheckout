@@ -6,7 +6,9 @@ use InvalidArgumentException;
 use MediaWiki\Extension\PageCheckout\Entity\CheckoutEntity;
 use MediaWiki\ObjectCache\ObjectCacheFactory;
 use MediaWiki\Title\Title;
+use MediaWiki\User\ActorNormalization;
 use MediaWiki\User\User;
+use MediaWiki\User\UserFactory;
 use Wikimedia\Rdbms\DBError;
 use Wikimedia\Rdbms\IConnectionProvider;
 use Wikimedia\Rdbms\IDatabase;
@@ -19,12 +21,21 @@ class CheckoutRepo {
 
 	/** @var ObjectCacheFactory */
 	private $objectCacheFactory;
+	/** @var ActorNormalization */
+	private $actorNormalization;
+	/** @var UserFactory */
+	private $userFactory;
 	/** @var IDatabase|null */
 	private IDatabase|IReadableDatabase $db;
 
-	public function __construct( IConnectionProvider $connectionProvider, ObjectCacheFactory $objectCacheFactory ) {
+	public function __construct(
+		IConnectionProvider $connectionProvider, ObjectCacheFactory $objectCacheFactory,
+		ActorNormalization $actorNormalization, UserFactory $userFactory
+	) {
 		$this->connectionProvider = $connectionProvider;
 		$this->objectCacheFactory = $objectCacheFactory;
+		$this->actorNormalization = $actorNormalization;
+		$this->userFactory = $userFactory;
 		$this->db = $this->connectionProvider->getReplicaDatabase();
 	}
 
@@ -60,8 +71,12 @@ class CheckoutRepo {
 			$oc->makeKey( 'pagecheckout-user-checkouts-', $user->getId() ),
 			$oc::TTL_PROC_SHORT,
 			function () use ( $user ) {
+				$actorId = $this->actorNormalization->findActorId( $user, $this->db );
+				if ( $actorId === null ) {
+					return [];
+				}
 				return $this->get( [
-					'pcl_user_id' => $user->getId()
+					'pcl_actor_id' => $actorId
 				] );
 			}
 		);
@@ -75,9 +90,11 @@ class CheckoutRepo {
 	public function save( CheckoutEntity $entity ): CheckoutEntity {
 		$this->db = $this->connectionProvider->getPrimaryDatabase();
 
+		$user = $entity->getUser();
 		$data = [
 			'pcl_page_id' => $entity->getTitle()->getArticleID(),
-			'pcl_user_id' => $entity->getUser()->getId(),
+			'pcl_user_id' => $user->getId(),
+			'pcl_actor_id' => $user->isRegistered() ? $this->actorNormalization->acquireActorId( $user, $this->db ) : 0,
 			'pcl_payload' => json_encode( $entity->getPayload() ),
 		];
 
@@ -139,23 +156,18 @@ class CheckoutRepo {
 	 * @return array
 	 */
 	private function get( $conds = [] ) {
-		$conds = array_merge( $conds, [
-			'pcl_page_id = page_id',
-			'pcl_user_id = user_id'
-		] );
-
 		$res = $this->db->newSelectQueryBuilder()
-			->tables( [
-				'page_checkout_locks',
-				'page',
-				'user'
-			] )
+			->from( 'page_checkout_locks' )
+			->join( 'page', null, 'pcl_page_id = page_id' )
+			->join( 'actor', null, 'pcl_actor_id = actor_id' )
 			->fields( [
 				'pcl_id',
 				'pcl_payload',
+				'pcl_actor_id',
 				'page_namespace',
 				'page_title',
-				'user_id'
+				'actor_user',
+				'actor_name'
 			] )
 			->where( $conds )
 			->caller( __METHOD__ )
@@ -164,7 +176,7 @@ class CheckoutRepo {
 		$entities = [];
 		foreach ( $res as $row ) {
 			$title = Title::newFromRow( $row );
-			$user = User::newFromRow( $row );
+			$user = $this->userFactory->newFromAnyId( $row->actor_user, $row->actor_name, $row->pcl_actor_id );
 			$entities[] = new CheckoutEntity(
 				$row->pcl_id,
 				$title,

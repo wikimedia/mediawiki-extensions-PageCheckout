@@ -6,7 +6,9 @@ CREATE TABLE /*_*/page_checkout_locks (
   pcl_id INT UNSIGNED AUTO_INCREMENT NOT NULL,
   pcl_page_id INT NOT NULL,
   pcl_user_id INT NOT NULL,
+  pcl_actor_id BIGINT UNSIGNED DEFAULT 0 NOT NULL,
   pcl_payload LONGBLOB DEFAULT NULL,
   INDEX pcl_page_id_user_id_index (pcl_page_id, pcl_user_id),
+  INDEX pcl_page_id_user_id_index_actor (pcl_page_id, pcl_actor_id),
   PRIMARY KEY(pcl_id)
 ) /*$wgDBTableOptions*/;

@@ -18,6 +18,15 @@
 				}
 			},
 			{
+				"name": "pce_actor",
+				"type": "bigint",
+				"options": {
+					"unsigned": true,
+					"notnull": true,
+					"default": 0
+				}
+			},
+			{
 				"name": "pce_page_id",
 				"type": "integer",
 				"options": {
