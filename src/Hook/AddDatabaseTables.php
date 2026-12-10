@@ -3,6 +3,8 @@
 namespace MediaWiki\Extension\PageCheckout\Hook;
 
 use MediaWiki\Installer\Hook\LoadExtensionSchemaUpdatesHook;
+use PopulatePageCheckoutEventActor;
+use PopulatePageCheckoutLocksActor;
 
 class AddDatabaseTables implements LoadExtensionSchemaUpdatesHook {
 
@@ -27,6 +29,21 @@ class AddDatabaseTables implements LoadExtensionSchemaUpdatesHook {
 			'pcl_page_id_user_id_index',
 			"$base/db/$dbType/page_checkout_locks_index.sql"
 		);
+
+		$updater->addExtensionField(
+			'page_checkout_locks',
+			'pcl_actor_id',
+			"$base/db/$dbType/page_checkout_locks_actor_patch.sql"
+		);
+		$updater->addPostDatabaseUpdateMaintenance( PopulatePageCheckoutLocksActor::class );
+
+		// pce_actor_id historically holds user IDs, so a proper actor column is added
+		$updater->addExtensionField(
+			'page_checkout_event',
+			'pce_actor',
+			"$base/db/$dbType/page_checkout_event_actor_patch.sql"
+		);
+		$updater->addPostDatabaseUpdateMaintenance( PopulatePageCheckoutEventActor::class );
 
 		return true;
 	}

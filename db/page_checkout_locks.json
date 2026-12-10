@@ -26,6 +26,15 @@
 				}
 			},
 			{
+				"name": "pcl_actor_id",
+				"type": "bigint",
+				"options": {
+					"unsigned": true,
+					"notnull": true,
+					"default": 0
+				}
+			},
+			{
 				"name": "pcl_payload",
 				"type": "blob",
 				"options": {
@@ -37,6 +46,11 @@
 			{
 				"name": "pcl_page_id_user_id_index",
 				"columns": [ "pcl_page_id", "pcl_user_id" ],
+				"unique": false
+			},
+			{
+				"name": "pcl_page_id_user_id_index_actor",
+				"columns": [ "pcl_page_id", "pcl_actor_id" ],
 				"unique": false
 			}
 		],

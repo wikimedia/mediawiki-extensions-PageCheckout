@@ -6,7 +6,7 @@ use DateTime;
 use MediaWiki\Extension\PageCheckout\Entity\CheckoutEntity;
 use MediaWiki\Extension\PageCheckout\Entity\CheckoutEvent;
 use MediaWiki\Title\Title;
-use MediaWiki\User\User;
+use MediaWiki\User\ActorNormalization;
 use MediaWiki\User\UserFactory;
 use Wikimedia\Rdbms\ILoadBalancer;
 
@@ -14,6 +14,7 @@ class CheckoutEventRepo {
 	public function __construct(
 		private readonly ILoadBalancer $loadBalancer,
 		private readonly UserFactory $userFactory,
+		private readonly ActorNormalization $actorNormalization,
 	) {
 	}
 
@@ -27,29 +28,29 @@ class CheckoutEventRepo {
 
 		$conds = [
 			'pce_page_id' => $title->getArticleID(),
-			'pce_actor_id = user_id',
-			'pce_page_id = page_id',
 		];
 		if ( $revisionId ) {
 			$conds['pce_revision_id'] = $revisionId;
 		}
 		$res = $db->select(
-			[ 'pce' => 'page_checkout_event', 'u' => 'user' ],
-			[ 'pce.*', 'u.*' ],
-
-			__METHOD__
+			[ 'page_checkout_event', 'actor' ],
+			[ 'page_checkout_event.*', 'actor_user', 'actor_name' ],
+			$conds,
+			__METHOD__,
+			[],
+			[ 'actor' => [ 'INNER JOIN', 'actor_id = pce_actor' ] ]
 		);
 
 		$events = [];
 		foreach ( $res as $row ) {
-			$user = User::newFromRow( $row );
+			$user = $this->userFactory->newFromAnyId( $row->actor_user, $row->actor_name, $row->pce_actor );
 			$entity = $this->entityFromBlob( $row->pce_lock );
 
 			$events[] = new CheckoutEvent(
 				$entity,
 				$row->pce_action,
 				$user,
-				(int)$row->pce_reveision_id,
+				(int)$row->pce_revision_id,
 				DateTime::createFromFormat( 'YmdHis', wfTimestamp( TS_MW, $row->pce_timestamp ) ),
 				$row->pce_comment ?? ''
 			);
@@ -60,12 +61,15 @@ class CheckoutEventRepo {
 
 	public function save( CheckoutEvent $event ): bool {
 		$db = $this->loadBalancer->getConnection( DB_PRIMARY );
+		$actor = $event->getActor();
 
 		return $db->insert(
 			'page_checkout_event',
 			[
 				'pce_action' => $event->getAction(),
-				'pce_actor_id' => $event->getActor()->getId(),
+				// Legacy column, holds the user ID despite its name
+				'pce_actor_id' => $actor->getId(),
+				'pce_actor' => $actor->isRegistered() ? $this->actorNormalization->acquireActorId( $actor, $db ) : 0,
 				'pce_page_id' => $event->getEntity()->getTitle()->getArticleID(),
 				'pce_revision_id' => $event->getRevision(),
 				'pce_timestamp' => $db->timestamp( $event->getTime()->format( 'YmdHis' ) ),
