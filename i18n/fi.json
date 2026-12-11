@@ -14,8 +14,6 @@
 	"pagecheckout-error-db-retrieve-inserted": "Aiemmin asetetun lukon noutaminen epäonnistui",
 	"pagecheckout-error-save-event": "Lukituksen tallennus epäonnistui",
 	"pagecheckout-action-clear-label": "Poista lukitus",
-	"apihelp-pagecheckout-clear-summary": "Poista sivun aktiivinen lukitus",
-	"apihelp-pagecheckout-clear-param-page_title": "Sen sivun nimi, jonka lukituksen haluat poistaa",
 	"log-name-pagecheckout": "Sivun lukitukset",
 	"log-description-pagecheckout": "Seuraa sivun lukitusten ja avausten tilaa",
 	"action-page-checkout-clear": "avaa sivun lukitus",
